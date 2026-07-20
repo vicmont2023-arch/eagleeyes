@@ -18,7 +18,7 @@ const MessageType = {
 // --- Config -----------------------------------------------------------
 const params = new URLSearchParams(window.location.search);
 const sessionId = params.get("session") || "test-session-123";
-const SIGNALING_URL = params.get("wsUrl") || "ws://localhost:8080/ws";
+const SIGNALING_URL = params.get("wsUrl") || "wss://app.techtechtech.cc.cd/ws";
 // The signaling server also serves plain HTTP endpoints (like /api/send-invite)
 // on the same host/port — derive that base URL from the WebSocket one.
 const API_BASE_URL = SIGNALING_URL.replace(/^ws/, "http").replace(/\/ws$/, "");
