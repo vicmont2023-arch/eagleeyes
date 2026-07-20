@@ -1,0 +1,17 @@
+{
+  "name": "visual-support-signaling-server",
+  "version": "0.1.0",
+  "description": "WebSocket signaling server for the remote visual support platform (MVP)",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "dev": "node --env-file-if-exists=.env --watch src/index.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

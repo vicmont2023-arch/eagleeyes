@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Dashboard - eagleEye</title>
+  <style>
+    /* --------------------------------------------------
+       LIGHTWEIGHT DESIGN SYSTEM (ZERO-DEPENDENCY PURE CSS)
+       -------------------------------------------------- */
+    :root {
+      --bg-main: #020617;
+      --bg-panel: #0f172a;
+      --bg-nested: #020617;
+      --border-color: #1e293b;
+      --border-gold: rgba(217, 163, 62, 0.4);
+      --border-gold-hover: rgba(217, 163, 62, 0.8);
+      --gold: #d9a33e;
+      --lime: #a3e635;
+      --orange: #ff6a00;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dark: #64748b;
+      --emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .brand-container {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-title {
+      font-size: 1.875rem;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      color: var(--gold);
+    }
+
+    .env-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-main);
+      padding: 0.125rem;
+      border-radius: 0.5rem;
+    }
+
+    .env-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.375rem 0.75rem;
+      background-color: #2563eb;
+      color: #ffffff;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.06);
+    }
+
+    .env-gear {
+      padding: 0.375rem 0.5rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+    }
+
+    /* Responsive Grid Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem;
+      flex: 1;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+      .sidebar {
+        grid-column: span 3;
+      }
+      .main-stream-panel {
+        grid-column: span 9;
+      }
+    }
+
+    /* Sidebar Panels */
+    .panel {
+      background-color: var(--bg-panel);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .panel-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background-color: rgba(52, 211, 153, 0.1);
+      color: var(--emerald);
+      padding: 0.25rem 0.625rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(52, 211, 153, 0.2);
+    }
+
+    .status-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      background-color: var(--emerald);
+      border-radius: 50%;
+      margin-right: 0.5rem;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4);
+      animation: pulse-emerald 2s infinite;
+    }
+
+    .nested-card {
+      background-color: var(--bg-nested);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .nested-title {
+      font-size: 1.125rem;
+      font-weight: 500;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    /* Input Controls */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .form-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      width: 100%;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 0.625rem 1rem;
+      font-size: 0.875rem;
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease-in-out;
+    }
+
+    .form-input:focus {
+      border-color: var(--gold);
+    }
+
+    /* Interactive Gold Buttons */
+    .btn-gold-outline {
+      width: 100%;
+      text-align: center;
+      background-color: var(--bg-nested);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+
+    .btn-gold-outline:hover {
+      background-color: rgba(217, 163, 62, 0.05);
+    }
+
+    .btn-gold-outline:active {
+      transform: scale(0.98);
+    }
+
+    /* Stream Feed Area */
+    .video-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .video-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .video-badge {
+      font-size: 0.75rem;
+      font-family: monospace;
+      background-color: rgba(2, 6, 23, 0.6);
+      color: var(--gold);
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.375rem;
+      border: 1px solid rgba(217, 163, 62, 0.3);
+    }
+
+    .video-viewport {
+      flex: 1;
+      background: linear-gradient(135deg, rgba(20,24,31,1) 0%, rgba(30,41,59,1) 100%);
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 16 / 9;
+      max-height: 65vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-viewport::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(217, 163, 62, 0.03) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(217, 163, 62, 0.03) 1px, transparent 1px);
+      background-size: 20px 20px;
+      z-index: 0;
+    }
+
+    .video-element {
+      width: 100%;
+      height: 100%;
+      /* was "cover" — that crops the edges of whatever the customer shares.
+         "contain" shows the full frame (letterboxed if aspect ratios differ),
+         which matters here: the agent needs to see the WHOLE screen to point
+         at things near an edge, not have it silently cropped off. */
+      object-fit: contain;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-color: #000;
+    }
+
+    .video-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      z-index: 5;
+    }
+
+    .video-waiting-ui {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .video-waiting-text {
+      font-size: 1rem;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    /* Track Control Engine Layout */
+    .controls-card {
+      background-color: var(--bg-nested);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .controls-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    .controls-title {
+      font-size: 1.125rem;
+      font-weight: 500;
+    }
+
+    .dashboard-indicator {
+      font-size: 0.75rem;
+      font-weight: 500;
+      background-color: var(--gold);
+      color: #020617;
+      padding: 0.25rem 0.75rem;
+      border-radius: 0.375rem;
+    }
+
+    .btn-grid {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Control Actions */
+    .btn-control {
+      width: 9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: transparent;
+      border: 1px solid var(--border-gold);
+      color: var(--gold);
+      padding: 1rem;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+    }
+
+    .btn-control:hover {
+      border-color: var(--border-gold-hover);
+      background-color: rgba(217, 163, 62, 0.03);
+    }
+
+    .btn-control.end-session {
+      border-color: var(--gold);
+      background-color: var(--bg-nested);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-control.end-session:hover {
+      background-color: rgba(217, 163, 62, 0.05);
+    }
+
+    .btn-control.pending {
+      border-color: var(--orange);
+      color: var(--orange);
+      animation: pulse-orange 1.2s infinite;
+    }
+
+    .btn-control.tool-active {
+      border-color: var(--lime);
+      color: var(--lime);
+      background-color: rgba(163, 230, 53, 0.08);
+    }
+
+    .btn-control span {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    /* Status Track Bar */
+    .track-status-bar {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      border-top: 1px solid var(--border-color);
+      padding-top: 1.25rem;
+      margin-top: 1.25rem;
+      font-family: monospace;
+      font-size: 0.875rem;
+      color: var(--text-main);
+    }
+
+    .track-indicator {
+      display: flex;
+      align-items: center;
+    }
+
+    .track-dot {
+      width: 0.625rem;
+      height: 0.625rem;
+      border-radius: 50%;
+      margin-right: 0.625rem;
+    }
+
+    .track-dot.active {
+      background-color: var(--gold);
+      box-shadow: 0 0 0 0 rgba(217, 163, 62, 0.4);
+      animation: pulse-gold 2s infinite;
+    }
+
+    .track-dot.inactive {
+      background-color: var(--text-dark);
+    }
+
+    /* Animations */
+    @keyframes pulse-gold {
+      0% { box-shadow: 0 0 0 0 rgba(217, 163, 62, 0.4); }
+      70% { box-shadow: 0 0 0 5px rgba(217, 163, 62, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 163, 62, 0); }
+    }
+
+    @keyframes pulse-emerald {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.4); }
+      70% { box-shadow: 0 0 0 5px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    @keyframes pulse-orange {
+      0% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.5); }
+      70% { box-shadow: 0 0 0 6px rgba(255, 106, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0); }
+    }
+
+    /* Handoff QR Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(2, 6, 23, 0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 1.75rem;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+    .modal-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .modal-subtext {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+    #qr-container {
+      background-color: #ffffff;
+      border-radius: 0.5rem;
+      padding: 1rem;
+      display: inline-block;
+      margin-bottom: 1.25rem;
+    }
+    #qr-container svg { display: block; }
+    .modal-close-btn {
+      width: 100%;
+      padding: 0.625rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-nested);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .modal-close-btn:hover { border-color: var(--gold); }
+
+    /* Handoff consent gate (step 1) vs QR reveal (step 2) */
+    .modal-step {
+      transition: opacity 0.35s ease-in-out;
+    }
+    .modal-step.hidden-step {
+      display: none;
+      opacity: 0;
+    }
+    .consent-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: left;
+      line-height: 1.5;
+      background-color: var(--bg-nested);
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 0.9rem;
+      margin-bottom: 1.25rem;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .consent-agree-btn {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--lime);
+      background-color: rgba(163, 230, 53, 0.08);
+      color: var(--lime);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .consent-agree-btn:hover { background-color: rgba(163, 230, 53, 0.15); }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================= -->
+  <!-- 1. HEADER BRANDING & SYSTEM NAV                                         -->
+  <!-- ========================================================================= -->
+  <header>
+    <div class="brand-container">
+      <!-- Golden Wireframe Eagle Head (Image Reference) -->
+      <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#d9a33e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="width: 2.25rem; height: 2.25rem;">
+        <path d="M12 2L3 13.5V21h6v-6h6v6h6V13.5L12 2z"/>
+        <path d="M9 13v1"/>
+        <path d="M12 11v2"/>
+        <path d="M15 13v1"/>
+        <path d="M7 11s2-2 5-2 5 2 5 2" stroke-width="0.5"/>
+        <circle cx="12" cy="11.5" r="1.5" fill="#d9a33e"/>
+      </svg>
+      <h1 class="brand-title">eagleEye</h1>
+    </div>
+
+    <!-- WebRTC Platform Connection Status Badge -->
+    <div class="env-switcher">
+      <div class="env-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.25rem; height: 1.25rem;" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M16 16c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V8c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2v8zm2-8l4-4v16l-4-4V8z"/>
+        </svg>
+        <span>SupportConnect <span style="font-family: monospace; font-size: 0.75rem; opacity: 0.8;">wRTC</span></span>
+      </div>
+      <!-- Golden Star Utility -->
+      <div class="env-gear">
+        <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.25rem; height: 1.25rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ========================================================================= -->
+  <!-- 2. MAIN APPLICATION WORKSPACE                                              -->
+  <!-- ========================================================================= -->
+  <main class="workspace">
+    
+    <!-- ========================================================================= -->
+    <!-- 2a. LEFT SIDEBAR: AGENT PANEL                                              -->
+    <!-- ========================================================================= -->
+    <section class="sidebar panel">
+      <div>
+        <div class="panel-header">
+          <h2 class="panel-title">Agent Panel</h2>
+          <span id="connection-status-badge" class="status-badge">
+            <span class="status-dot"></span> <span id="connection-status-text">Waiting</span>
+          </span>
+        </div>
+        <p id="session-id-label" style="font-size: 0.75rem; color: var(--text-muted); margin-top: -1rem; margin-bottom: 1rem;">Session: —</p>
+
+        <!-- Invite Mechanics Section -->
+        <div class="nested-card">
+          <h3 class="nested-title">Invite Mechanics</h3>
+          
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Customer Name Input -->
+            <div class="form-group">
+              <label class="form-label">Customer Name:</label>
+              <input type="text" id="cust-name" value="Sarah J." class="form-input">
+            </div>
+            <!-- Mobile Number Input (used for SMS) -->
+            <div class="form-group">
+              <label class="form-label">Mobile Number:</label>
+              <input type="tel" id="cust-phone" value="+1 555-019-2000" class="form-input">
+            </div>
+            <!-- Email Input -->
+            <div class="form-group">
+              <label class="form-label">Email:</label>
+              <input type="text" id="cust-contact" value="sarahj@example.com" class="form-input">
+            </div>
+            
+            <!-- Invite Action Buttons -->
+            <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.5rem;">
+              <button onclick="sendInvite('SMS')" class="btn-gold-outline">Send SMS Link</button>
+              <button onclick="sendInvite('Email')" class="btn-gold-outline">Send Email Link</button>
+            </div>
+            <p id="invite-status" style="font-size: 0.75rem; color: var(--text-muted); font-style: italic; display: none;"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 2b. RIGHT CONTENT: LIVE VIDEO PROCESSING WINDOW                             -->
+    <!-- ========================================================================= -->
+    <section class="main-stream-panel panel">
+      <div>
+        <div class="video-header">
+          <h3 style="font-size: 1.25rem; font-weight: 500;">Agent Video processing</h3>
+          <div class="video-meta">
+            <span class="video-badge">16:9 main video</span>
+            <button style="background: none; border: none; color: var(--text-dark); cursor: pointer;">
+               <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.25rem; height: 1.25rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                 <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+               </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive WebRTC Video Canvas Feed Target Container -->
+        <div class="video-viewport">
+          <!-- Raw Video Stream Interface Elements -->
+          <video id="remoteVideo" autoplay playsinline muted class="video-element"></video>
+          <canvas id="annotationCanvas" class="video-canvas"></canvas>
+
+          <!-- Fallback/Waiting Screen -->
+          <div id="video-waiting-content" class="video-waiting-ui">
+            <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 24 24" fill="none" stroke="#d9a33e" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" style="width: 10rem; height: 10rem; opacity: 0.7;">
+              <path d="M12 2L3 13.5V21h6v-6h6v6h6V13.5L12 2z"/>
+              <path d="M9 13v1"/>
+              <path d="M12 11v2"/>
+              <path d="M15 13v1"/>
+              <path d="M7 11s2-2 5-2 5 2 5 2" stroke-width="0.5"/>
+              <circle cx="12" cy="11.5" r="1.5" fill="#d9a33e"/>
+            </svg>
+            <p id="status" class="video-waiting-text">Awaiting remote target peer stream connection...</p>
+          </div>
+        </div>
+
+        <!-- Track Modification Engine Control Panel -->
+        <div class="controls-card">
+          <div class="controls-header">
+            <h4 class="controls-title">Track controls</h4>
+            <span class="dashboard-indicator">Agent Dashboard</span>
+          </div>
+
+          <div class="btn-grid">
+            <!-- Annotation Tool: Pointer (quick tap, ~1.5s fade) vs Draw (freehand, ~5s fade) -->
+            <button id="tool-toggle-btn" onclick="toggleDrawMode()" class="btn-control">
+              <svg id="tool-toggle-icon" xmlns="http://www.w3.org/2000/svg" style="width: 2rem; height: 2rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="12" r="2.75" fill="currentColor" stroke="none"/>
+                <circle cx="16" cy="12" r="2.75" fill="currentColor" stroke="none"/>
+              </svg>
+              <span id="tool-toggle-text">Pointer Mode</span>
+            </button>
+
+            <!-- Clear Markup Control -->
+            <button id="clear-markup-btn" onclick="clearAnnotations()" class="btn-control">
+              <svg xmlns="http://www.w3.org/2000/svg" style="width: 2rem; height: 2rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/>
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              </svg>
+              <span>Clear Markup</span>
+            </button>
+
+            <!-- Screen Share Request Control -->
+            <button id="request-screen-btn" onclick="simulateRequest()" class="btn-control">
+              <svg xmlns="http://www.w3.org/2000/svg" style="width: 2rem; height: 2rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+              <span>Req. Screen Share</span>
+            </button>
+            
+            <!-- QR Handoff Control -->
+            <button onclick="showHandoffQR()" class="btn-control">
+              <svg xmlns="http://www.w3.org/2000/svg" style="width: 2rem; height: 2rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                <path d="M14 14h3v3h-3z"/>
+                <path d="M20 14h1v1h-1z"/>
+                <path d="M14 20h1v1h-1z"/>
+                <path d="M17 20h4v1h-4z"/>
+                <path d="M20 17h1v4h-1z"/>
+              </svg>
+              <span>Handoff Session</span>
+            </button>
+
+            <!-- Snapshot Control -->
+            <button onclick="takeSnapshot()" class="btn-control">
+              <svg xmlns="http://www.w3.org/2000/svg" style="width: 2rem; height: 2rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span>Snapshot</span>
+            </button>
+
+            <!-- Disconnect WebRTC Session Control -->
+            <button onclick="terminateWebRTCSession()" class="btn-control end-session">
+              <svg xmlns="http://www.w3.org/2000/svg" style="width: 2rem; height: 2rem;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+              <span>End Session</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Active Stream Track Indicators -->
+          <div class="track-status-bar">
+            <span class="track-indicator">
+              <span id="ind-cam" class="track-dot inactive"></span> Cam: <span id="ind-cam-text">—</span>
+            </span>
+            <span class="track-indicator">
+              <span id="ind-screen" class="track-dot inactive"></span> Screen: <span id="ind-screen-text">—</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Handoff QR Modal -->
+  <div id="handoff-modal" class="modal-overlay">
+    <div class="modal-card">
+
+      <!-- Step 1: consent gate — must be acknowledged before the QR appears -->
+      <div id="handoff-step-consent" class="modal-step">
+        <p class="modal-title">Before You Hand This Off</p>
+        <div class="consent-text">
+          By continuing, you confirm the person about to scan this code understands that:
+          they are joining an active support session; their camera, screen, or microphone
+          may be accessed depending on what they choose to share; the support agent will be
+          able to see what they share and draw on their screen to point things out; and this
+          session is not recorded unless the agent explicitly starts a recording. Standard
+          data-handling terms apply — see your organization's support policy for details.
+        </div>
+        <button class="consent-agree-btn" onclick="acceptHandoffConsent()">I Understand — Show QR Code</button>
+      </div>
+
+      <!-- Step 2: the actual QR code, revealed only after consent -->
+      <div id="handoff-step-qr" class="modal-step hidden-step">
+        <p class="modal-title">Handoff to Another Device</p>
+        <p class="modal-subtext">Scan this on a tablet, laptop, or the customer's other device to continue this same session there.</p>
+        <div id="qr-container"></div>
+        <button class="modal-close-btn" onclick="closeHandoffModal()">Close</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="./vendor/qrcode.js"></script>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
