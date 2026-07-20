@@ -82,7 +82,7 @@ function t(key) {
 // In production this comes from the signed session link (?session=... plus a token).
 const params = new URLSearchParams(window.location.search);
 const sessionId = params.get("session") || "test-session-123";
-const SIGNALING_URL = params.get("wsUrl") || "ws://localhost:8080/ws";
+const SIGNALING_URL = params.get("wsUrl") || "wss://app.techtechtech.cc.cd/ws";
 
 // --- DOM ----------------------------------------------------------------
 const localVideo = document.getElementById("localVideo");
